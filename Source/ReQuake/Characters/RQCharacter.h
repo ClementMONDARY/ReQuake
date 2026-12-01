@@ -26,6 +26,8 @@ public:
 protected:
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
+	virtual bool CanJumpInternal_Implementation() const override;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ReQuake|Camera")
 	TObjectPtr<UCameraComponent> FirstPersonCamera;
 

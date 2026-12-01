@@ -5,19 +5,34 @@
 #include "RQPlayerController.generated.h"
 
 class UInputMappingContext;
+class URQHUDWidget;
 
 /**
  * One instance per player. Persists across respawns, unlike the Pawn which is destroyed and recreated every round.
- * Owns "which input mappings are active" for its local player. The Pawn owns "what each action does".
+ * Owns "which input mappings are active" and the HUD of its local player. The Pawn owns "what each action does".
  */
 UCLASS()
 class REQUAKE_API ARQPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 
+public:
+	ARQPlayerController();
+
 protected:
 	virtual void SetupInputComponent() override;
 
+	virtual void ReceivedPlayer() override;
+
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Input")
 	TArray<TObjectPtr<UInputMappingContext>> DefaultMappingContexts;
+
+	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|UI")
+	TSubclassOf<URQHUDWidget> HUDWidgetClass;
+
+private:
+	void CreateHUD();
+
+	UPROPERTY(Transient)
+	TObjectPtr<URQHUDWidget> HUDWidget;
 };
