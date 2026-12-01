@@ -1,9 +1,16 @@
 #include "Core/RQPlayerController.h"
 
+#include "Core/RQCheatManager.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "InputMappingContext.h"
 #include "ReQuake.h"
+#include "UI/RQHUDWidget.h"
+
+ARQPlayerController::ARQPlayerController()
+{
+	CheatClass = URQCheatManager::StaticClass();
+}
 
 void ARQPlayerController::SetupInputComponent()
 {
@@ -27,5 +34,26 @@ void ARQPlayerController::SetupInputComponent()
 		{
 			InputSubsystem->AddMappingContext(MappingContext, 0);
 		}
+	}
+}
+
+void ARQPlayerController::ReceivedPlayer()
+{
+	Super::ReceivedPlayer();
+
+	CreateHUD();
+}
+
+void ARQPlayerController::CreateHUD()
+{
+	if (!IsLocalPlayerController() || !HUDWidgetClass || HUDWidget)
+	{
+		return;
+	}
+
+	HUDWidget = CreateWidget<URQHUDWidget>(this, HUDWidgetClass);
+	if (HUDWidget)
+	{
+		HUDWidget->AddToPlayerScreen();
 	}
 }
