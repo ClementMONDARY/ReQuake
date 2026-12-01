@@ -68,7 +68,7 @@ void ARQCharacter::BeginPlay()
 
 void ARQCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-x	for (ARQWeapon* Weapon : Weapons)
+	for (ARQWeapon* Weapon : Weapons)
 	{
 		if (IsValid(Weapon))
 		{
