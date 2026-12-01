@@ -7,6 +7,8 @@
 class UInputMappingContext;
 class URQHUDWidget;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FRQOnControlledPawnChanged, APawn* /*NewPawn*/);
+
 /**
  * One instance per player. Persists across respawns, unlike the Pawn which is destroyed and recreated every round.
  * Owns "which input mappings are active" and the HUD of its local player. The Pawn owns "what each action does".
@@ -18,6 +20,10 @@ class REQUAKE_API ARQPlayerController : public APlayerController
 
 public:
 	ARQPlayerController();
+
+	virtual void SetPawn(APawn* InPawn) override;
+
+	FRQOnControlledPawnChanged OnControlledPawnChanged;
 
 protected:
 	virtual void SetupInputComponent() override;
