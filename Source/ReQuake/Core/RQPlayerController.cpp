@@ -12,6 +12,17 @@ ARQPlayerController::ARQPlayerController()
 	CheatClass = URQCheatManager::StaticClass();
 }
 
+void ARQPlayerController::SetPawn(APawn* InPawn)
+{
+	const APawn* PreviousPawn = GetPawn();
+	Super::SetPawn(InPawn);
+
+	if (PreviousPawn != InPawn)
+	{
+		OnControlledPawnChanged.Broadcast(InPawn);
+	}
+}
+
 void ARQPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();

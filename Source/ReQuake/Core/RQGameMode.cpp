@@ -1,6 +1,7 @@
 #include "Core/RQGameMode.h"
 
 #include "Characters/RQCharacter.h"
+#include "Components/RQHealthComponent.h"
 #include "Core/RQGameState.h"
 #include "Core/RQPlayerController.h"
 #include "Core/RQPlayerState.h"
@@ -105,6 +106,23 @@ AActor* ARQGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 	UE_LOG(LogReQuake, Warning, TEXT("No PlayerStart tagged '%s' found, falling back to default selection."), *WantedTag.ToString());
 	return Super::ChoosePlayerStart_Implementation(Player);
+}
+
+void ARQGameMode::RestartPlayer(AController* NewPlayer)
+{
+	Super::RestartPlayer(NewPlayer);
+
+	const APawn* NewPawn = NewPlayer ? NewPlayer->GetPawn() : nullptr;
+	if (URQHealthComponent* Health = NewPawn ? NewPawn->FindComponentByClass<URQHealthComponent>() : nullptr)
+	{
+		Health->OnDeath.AddUniqueDynamic(this, &ARQGameMode::HandlePawnDeath);
+	}
+}
+
+void ARQGameMode::HandlePawnDeath(URQHealthComponent* HealthComponent, AController* Killer)
+{
+	const APawn* VictimPawn = HealthComponent ? Cast<APawn>(HealthComponent->GetOwner()) : nullptr;
+	NotifyPlayerKilled(VictimPawn ? VictimPawn->GetController() : nullptr, Killer);
 }
 
 void ARQGameMode::RespawnAllPlayers()
@@ -286,7 +304,30 @@ void ARQGameMode::StartNextRound()
 
 ARQPlayerState* ARQGameMode::DetermineTimeoutWinner() const
 {
-	return nullptr;
+	ARQPlayerState* BestPlayer = nullptr;
+	float BestHealth = -1.f;
+	bool bTie = false;
+
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const APlayerController* PlayerController = It->Get();
+		const APawn* Pawn = PlayerController ? PlayerController->GetPawn() : nullptr;
+		const URQHealthComponent* Health = Pawn ? Pawn->FindComponentByClass<URQHealthComponent>() : nullptr;
+		const float CurrentHealth = Health ? Health->GetHealth() : 0.f;
+
+		if (CurrentHealth > BestHealth)
+		{
+			BestHealth = CurrentHealth;
+			BestPlayer = PlayerController->GetPlayerState<ARQPlayerState>();
+			bTie = false;
+		}
+		else if (FMath::IsNearlyEqual(CurrentHealth, BestHealth))
+		{
+			bTie = true;
+		}
+	}
+
+	return bTie ? nullptr : BestPlayer;
 }
 
 float ARQGameMode::GetPhaseDuration(ERQRoundPhase Phase) const

@@ -7,6 +7,7 @@
 
 class ARQGameState;
 class ARQPlayerState;
+class URQHealthComponent;
 
 /**
  * Authoritative rules of a ReQuake 1v1 match. Exists on the server only.
@@ -35,6 +36,7 @@ protected:
 	virtual void HandleMatchHasEnded() override;
 	virtual bool ShouldSpawnAtStartSpot(AController* Player) override;
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+	virtual void RestartPlayer(AController* NewPlayer) override;
 
 	virtual ARQPlayerState* DetermineTimeoutWinner() const;
 
@@ -71,6 +73,9 @@ protected:
 
 private:
 	void CreateMissingLocalPlayers();
+
+	UFUNCTION()
+	void HandlePawnDeath(URQHealthComponent* HealthComponent, AController* Killer);
 
 	void EnterPhase(ERQRoundPhase NewPhase, ARQPlayerState* RoundWinner = nullptr);
 	void OnPhaseTimerElapsed();

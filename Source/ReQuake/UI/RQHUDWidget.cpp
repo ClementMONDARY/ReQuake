@@ -1,12 +1,16 @@
 #include "UI/RQHUDWidget.h"
 
+#include "Characters/RQCharacter.h"
+#include "Components/RQHealthComponent.h"
 #include "Components/TextBlock.h"
 #include "Core/RQGameState.h"
+#include "Core/RQPlayerController.h"
 #include "Core/RQPlayerState.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "ReQuake.h"
 #include "TimerManager.h"
+#include "Weapons/RQWeapon.h"
 
 #define LOCTEXT_NAMESPACE "RQHUDWidget"
 
@@ -14,12 +18,16 @@ void URQHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	if (ARQPlayerController* RQController = Cast<ARQPlayerController>(GetOwningPlayer()))
+	{
+		PawnChangedHandle = RQController->OnControlledPawnChanged.AddUObject(this, &URQHUDWidget::HandlePawnChanged);
+		HandlePawnChanged(RQController->GetPawn());
+	}
+
 	UWorld* World = GetWorld();
 	ARQGameState* RQGameState = World ? World->GetGameState<ARQGameState>() : nullptr;
 	if (!RQGameState)
 	{
-		// Always valid in standalone. In a networked build the GameState may replicate after the HUD is created:
-		// binding would then have to be retried once it arrives.
 		UE_LOG(LogReQuake, Warning, TEXT("%s: no ARQGameState available."), *GetName());
 		return;
 	}
@@ -29,7 +37,6 @@ void URQHUDWidget::NativeConstruct()
 	RQGameState->OnScoreChanged.AddUniqueDynamic(this, &URQHUDWidget::HandleScoreChanged);
 	RQGameState->OnMatchEnded.AddUniqueDynamic(this, &URQHUDWidget::HandleMatchEnded);
 
-	// The widget may be created after the match has started: sync with the current state.
 	HandleRoundPhaseChanged(RQGameState->GetRoundPhase(), RQGameState->GetRoundNumber());
 
 	World->GetTimerManager().SetTimer(TimerRefreshHandle, this, &URQHUDWidget::RefreshTimer, TimerRefreshInterval, true);
@@ -37,7 +44,12 @@ void URQHUDWidget::NativeConstruct()
 
 void URQHUDWidget::NativeDestruct()
 {
-	// Unbind explicitly: the GameState outlives this widget's Slate representation.
+	if (ARQPlayerController* RQController = Cast<ARQPlayerController>(GetOwningPlayer()))
+	{
+		RQController->OnControlledPawnChanged.Remove(PawnChangedHandle);
+	}
+	UnbindFromPawn();
+
 	if (ARQGameState* RQGameState = CachedGameState.Get())
 	{
 		RQGameState->OnRoundPhaseChanged.RemoveAll(this);
@@ -94,7 +106,6 @@ void URQHUDWidget::HandleRoundPhaseChanged(ERQRoundPhase NewPhase, int32 RoundNu
 		break;
 	}
 
-	// Cheap and robust: the score may have changed in the same update as the phase.
 	HandleScoreChanged();
 
 	LastDisplayedSeconds = INDEX_NONE;
@@ -120,6 +131,59 @@ void URQHUDWidget::HandleMatchEnded(ARQPlayerState* Winner)
 	HandleScoreChanged();
 }
 
+void URQHUDWidget::HandlePawnChanged(APawn* NewPawn)
+{
+	UnbindFromPawn();
+
+	if (ARQCharacter* Character = Cast<ARQCharacter>(NewPawn))
+	{
+		BoundCharacter = Character;
+		Character->OnWeaponChanged.AddUniqueDynamic(this, &URQHUDWidget::HandleWeaponChanged);
+		HandleWeaponChanged(Character->GetCurrentWeapon());
+	}
+	else
+	{
+		WeaponText->SetText(FText::GetEmpty());
+	}
+
+	if (URQHealthComponent* Health = NewPawn ? NewPawn->FindComponentByClass<URQHealthComponent>() : nullptr)
+	{
+		BoundHealth = Health;
+		Health->OnHealthChanged.AddUniqueDynamic(this, &URQHUDWidget::HandleHealthChanged);
+		HandleHealthChanged(Health, Health->GetHealth(), Health->GetArmor());
+	}
+	else
+	{
+		HealthText->SetText(FText::GetEmpty());
+	}
+}
+
+void URQHUDWidget::UnbindFromPawn()
+{
+	if (ARQCharacter* Character = BoundCharacter.Get())
+	{
+		Character->OnWeaponChanged.RemoveAll(this);
+	}
+
+	if (URQHealthComponent* Health = BoundHealth.Get())
+	{
+		Health->OnHealthChanged.RemoveAll(this);
+	}
+
+	BoundCharacter.Reset();
+	BoundHealth.Reset();
+}
+
+void URQHUDWidget::HandleHealthChanged(URQHealthComponent* HealthComponent, float Health, float Armor)
+{
+	HealthText->SetText(FText::Format(LOCTEXT("VitalsFormat", "HP {0}   ARMOR {1}"), FMath::CeilToInt(Health), FMath::CeilToInt(Armor)));
+}
+
+void URQHUDWidget::HandleWeaponChanged(ARQWeapon* NewWeapon)
+{
+	WeaponText->SetText(NewWeapon ? NewWeapon->GetDisplayName() : FText::GetEmpty());
+}
+
 void URQHUDWidget::RefreshTimer()
 {
 	const ARQGameState* RQGameState = CachedGameState.Get();
@@ -131,7 +195,6 @@ void URQHUDWidget::RefreshTimer()
 	const ERQRoundPhase Phase = RQGameState->GetRoundPhase();
 	const int32 Seconds = FMath::CeilToInt(RQGameState->GetPhaseTimeRemaining());
 
-	// Only touch the widget when the displayed value actually changes.
 	if (Seconds == LastDisplayedSeconds)
 	{
 		return;

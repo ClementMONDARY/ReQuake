@@ -3,7 +3,9 @@
 #include "Core/RQGameMode.h"
 #include "Core/RQPlayerState.h"
 #include "Engine/World.h"
+#include "GameFramework/DamageType.h"
 #include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "ReQuake.h"
 
 void URQCheatManager::RQKill(int32 PlayerSlot)
@@ -45,6 +47,13 @@ void URQCheatManager::RQKill(int32 PlayerSlot)
 		return;
 	}
 
-	RQGameMode->NotifyPlayerKilled(Victim, Killer);
+	if (APawn* VictimPawn = Victim->GetPawn())
+	{
+		UGameplayStatics::ApplyDamage(VictimPawn, 10000.f, Killer, nullptr, UDamageType::StaticClass());
+	}
+	else
+	{
+		RQGameMode->NotifyPlayerKilled(Victim, Killer);
+	}
 #endif
 }
