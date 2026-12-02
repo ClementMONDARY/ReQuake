@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Interfaces/RQPickupCollector.h"
 #include "RQCharacter.generated.h"
 
 class ARQWeapon;
@@ -18,7 +19,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FRQWeaponChangedSignature, ARQWeapon
  * which belongs to the PlayerState.
  */
 UCLASS()
-class REQUAKE_API ARQCharacter : public ACharacter
+class REQUAKE_API ARQCharacter : public ACharacter, public IRQPickupCollector
 {
 	GENERATED_BODY()
 
@@ -35,6 +36,11 @@ public:
 	ARQWeapon* GetCurrentWeapon() const;
 
 	bool AddWeapon(TSubclassOf<ARQWeapon> WeaponClass);
+
+	// IRQPickupCollector
+	virtual bool ReceiveHealth(float Amount) override;
+	virtual bool ReceiveArmor(float Amount) override;
+	virtual bool ReceiveWeapon(TSubclassOf<ARQWeapon> WeaponClass) override;
 
 	virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 

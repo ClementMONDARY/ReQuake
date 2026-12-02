@@ -1,7 +1,9 @@
 #include "Core/RQGameMode.h"
 
+#include "Arena/RQArenaSubsystem.h"
 #include "Characters/RQCharacter.h"
 #include "Components/RQHealthComponent.h"
+#include "Core/RQGameInstance.h"
 #include "Core/RQGameState.h"
 #include "Core/RQPlayerController.h"
 #include "Core/RQPlayerState.h"
@@ -193,6 +195,12 @@ void ARQGameMode::FinishMatch(ARQPlayerState* Winner)
 
 	UE_LOG(LogReQuake, Log, TEXT("Match won by player %d."), Winner ? Winner->GetPlayerSlot() : INDEX_NONE);
 
+	// The session score must survive RestartGame(): only the GameInstance outlives the map reload.
+	if (URQGameInstance* RQGameInstance = GetGameInstance<URQGameInstance>())
+	{
+		RQGameInstance->RecordMatchWin(Winner ? Winner->GetPlayerSlot() : INDEX_NONE);
+	}
+
 	EndMatch();
 }
 
@@ -296,6 +304,12 @@ void ARQGameMode::EndRound(ARQPlayerState* Winner)
 void ARQGameMode::StartNextRound()
 {
 	++CurrentRound;
+
+	// The arena goes back to its initial state before the players respawn into it.
+	if (URQArenaSubsystem* Arena = GetWorld()->GetSubsystem<URQArenaSubsystem>())
+	{
+		Arena->ResetArena();
+	}
 
 	RespawnAllPlayers();
 

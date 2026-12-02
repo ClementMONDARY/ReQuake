@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Interfaces/RQResettable.h"
 #include "RQProjectile.generated.h"
 
 class UDamageType;
@@ -14,12 +15,15 @@ class UStaticMeshComponent;
  * The shooter is not excluded from the explosion: self damage (reduced by the character) enables rocket jumps.
  */
 UCLASS(Abstract)
-class REQUAKE_API ARQProjectile : public AActor
+class REQUAKE_API ARQProjectile : public AActor, public IRQResettable
 {
 	GENERATED_BODY()
 
 public:
 	ARQProjectile();
+
+	/** Rockets still in flight when a round ends are removed: the new round starts clean. */
+	virtual void ResetForNewRound() override;
 
 protected:
 	virtual void BeginPlay() override;

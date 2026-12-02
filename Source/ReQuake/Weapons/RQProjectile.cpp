@@ -51,6 +51,11 @@ void ARQProjectile::BeginPlay()
 	}
 }
 
+void ARQProjectile::ResetForNewRound()
+{
+	Destroy();
+}
+
 void ARQProjectile::OnProjectileHit(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComponent, FVector NormalImpulse, const FHitResult& Hit)
 {
 	Explode(Hit.ImpactPoint + Hit.ImpactNormal * 10.f);
