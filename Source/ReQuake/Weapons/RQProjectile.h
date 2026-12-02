@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Interfaces/RQResettable.h"
 #include "RQProjectile.generated.h"
 
 class UDamageType;
@@ -14,12 +15,14 @@ class UStaticMeshComponent;
  * The shooter is not excluded from the explosion: self damage (reduced by the character) enables rocket jumps.
  */
 UCLASS(Abstract)
-class REQUAKE_API ARQProjectile : public AActor
+class REQUAKE_API ARQProjectile : public AActor, public IRQResettable
 {
 	GENERATED_BODY()
 
 public:
 	ARQProjectile();
+
+	virtual void ResetForNewRound() override;
 
 protected:
 	virtual void BeginPlay() override;
@@ -47,11 +50,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0"))
 	float MinimumDamage = 10.f;
 
-	/** Full damage inside this radius. */
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0", Units = "Centimeters"))
 	float InnerRadius = 60.f;
 
-	/** No damage beyond this radius. */
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0", Units = "Centimeters"))
 	float OuterRadius = 300.f;
 

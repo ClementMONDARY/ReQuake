@@ -239,6 +239,21 @@ void ARQCharacter::Fire()
 // Damage & death
 // ---------------------------------------------------------------------------------------------------------------------
 
+bool ARQCharacter::ReceiveHealth(float Amount)
+{
+	return HealthComponent->Heal(Amount);
+}
+
+bool ARQCharacter::ReceiveArmor(float Amount)
+{
+	return HealthComponent->AddArmor(Amount);
+}
+
+bool ARQCharacter::ReceiveWeapon(TSubclassOf<ARQWeapon> WeaponClass)
+{
+	return IsAlive() && AddWeapon(WeaponClass);
+}
+
 bool ARQCharacter::IsAlive() const
 {
 	return HealthComponent && HealthComponent->IsAlive();

@@ -3,6 +3,7 @@
 #include "Characters/RQCharacter.h"
 #include "Components/RQHealthComponent.h"
 #include "Components/TextBlock.h"
+#include "Core/RQGameInstance.h"
 #include "Core/RQGameState.h"
 #include "Core/RQPlayerController.h"
 #include "Core/RQPlayerState.h"
@@ -121,7 +122,11 @@ void URQHUDWidget::HandleScoreChanged()
 	const int32 LocalRounds = LocalState ? LocalState->GetRoundsWon() : 0;
 	const int32 OpponentRounds = OpponentState ? OpponentState->GetRoundsWon() : 0;
 
-	ScoreText->SetText(FText::Format(LOCTEXT("ScoreFormat", "YOU {0} - {1} OPPONENT"), LocalRounds, OpponentRounds));
+	const URQGameInstance* RQGameInstance = Cast<URQGameInstance>(GetGameInstance());
+	const int32 LocalMatches = RQGameInstance && LocalState ? RQGameInstance->GetMatchesWon(LocalState->GetPlayerSlot()) : 0;
+	const int32 OpponentMatches = RQGameInstance && OpponentState ? RQGameInstance->GetMatchesWon(OpponentState->GetPlayerSlot()) : 0;
+
+	ScoreText->SetText(FText::Format(LOCTEXT("ScoreFormat", "YOU {0} - {1} OPPONENT\nMATCHES {2} - {3}"), LocalRounds, OpponentRounds, LocalMatches, OpponentMatches));
 }
 
 void URQHUDWidget::HandleMatchEnded(ARQPlayerState* Winner)
