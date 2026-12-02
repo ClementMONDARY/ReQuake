@@ -21,21 +21,18 @@ public:
 	virtual void Deinitialize() override;
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 
-	/** Server-only. Calls ResetForNewRound on every registered element. Returns the number of elements reset. */
 	int32 ResetArena();
 
 	UFUNCTION(BlueprintPure, Category = "ReQuake|Arena")
 	int32 GetRegisteredCount() const { return ResettableActors.Num(); }
 
 protected:
-	/** Only real game worlds get an arena registry (not editor preview worlds, thumbnails...). */
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
 	void HandleActorSpawned(AActor* SpawnedActor);
 	void TryRegister(AActor* Actor);
 
-	/** Weak references: the registry never keeps a destroyed actor alive. */
 	TArray<TWeakObjectPtr<AActor>> ResettableActors;
 
 	FDelegateHandle ActorSpawnedHandle;

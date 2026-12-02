@@ -4,7 +4,6 @@
 #include "UObject/Interface.h"
 #include "RQResettable.generated.h"
 
-/** Reflection side of the interface (required by Unreal, never used directly). */
 UINTERFACE(MinimalAPI, meta = (CannotImplementInterfaceInBlueprint))
 class URQResettable : public UInterface
 {
@@ -20,6 +19,5 @@ class REQUAKE_API IRQResettable
 	GENERATED_BODY()
 
 public:
-	/** Server-only. Called by URQArenaSubsystem at the start of every round, before the players respawn. */
 	virtual void ResetForNewRound() = 0;
 };

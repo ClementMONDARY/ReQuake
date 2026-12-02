@@ -195,7 +195,6 @@ void ARQGameMode::FinishMatch(ARQPlayerState* Winner)
 
 	UE_LOG(LogReQuake, Log, TEXT("Match won by player %d."), Winner ? Winner->GetPlayerSlot() : INDEX_NONE);
 
-	// The session score must survive RestartGame(): only the GameInstance outlives the map reload.
 	if (URQGameInstance* RQGameInstance = GetGameInstance<URQGameInstance>())
 	{
 		RQGameInstance->RecordMatchWin(Winner ? Winner->GetPlayerSlot() : INDEX_NONE);
@@ -305,7 +304,6 @@ void ARQGameMode::StartNextRound()
 {
 	++CurrentRound;
 
-	// The arena goes back to its initial state before the players respawn into it.
 	if (URQArenaSubsystem* Arena = GetWorld()->GetSubsystem<URQArenaSubsystem>())
 	{
 		Arena->ResetArena();

@@ -15,7 +15,6 @@ class REQUAKE_API URQGameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
-	/** Records a match victory. INDEX_NONE still counts the match as played. */
 	void RecordMatchWin(int32 PlayerSlot);
 
 	UFUNCTION(BlueprintPure, Category = "ReQuake|Session")

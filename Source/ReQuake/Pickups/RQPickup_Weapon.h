@@ -6,7 +6,6 @@
 
 class ARQWeapon;
 
-/** Gives a weapon. Not consumed if the collector already owns it. */
 UCLASS(Abstract)
 class REQUAKE_API ARQPickup_Weapon : public ARQPickupBase
 {

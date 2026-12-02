@@ -11,7 +11,6 @@ enum class ERQVitalType : uint8
 	Armor
 };
 
-/** Health or armor pickup. Not consumed when the collector is already full. */
 UCLASS(Abstract)
 class REQUAKE_API ARQPickup_Vitals : public ARQPickupBase
 {

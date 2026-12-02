@@ -122,7 +122,6 @@ void URQHUDWidget::HandleScoreChanged()
 	const int32 LocalRounds = LocalState ? LocalState->GetRoundsWon() : 0;
 	const int32 OpponentRounds = OpponentState ? OpponentState->GetRoundsWon() : 0;
 
-	// Session score (matches won), kept by the GameInstance across rematches.
 	const URQGameInstance* RQGameInstance = Cast<URQGameInstance>(GetGameInstance());
 	const int32 LocalMatches = RQGameInstance && LocalState ? RQGameInstance->GetMatchesWon(LocalState->GetPlayerSlot()) : 0;
 	const int32 OpponentMatches = RQGameInstance && OpponentState ? RQGameInstance->GetMatchesWon(OpponentState->GetPlayerSlot()) : 0;

@@ -22,7 +22,6 @@ class REQUAKE_API ARQProjectile : public AActor, public IRQResettable
 public:
 	ARQProjectile();
 
-	/** Rockets still in flight when a round ends are removed: the new round starts clean. */
 	virtual void ResetForNewRound() override;
 
 protected:
@@ -51,11 +50,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0"))
 	float MinimumDamage = 10.f;
 
-	/** Full damage inside this radius. */
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0", Units = "Centimeters"))
 	float InnerRadius = 60.f;
 
-	/** No damage beyond this radius. */
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Projectile|Damage", meta = (ClampMin = "0", Units = "Centimeters"))
 	float OuterRadius = 300.f;
 

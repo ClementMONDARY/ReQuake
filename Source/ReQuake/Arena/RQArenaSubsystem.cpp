@@ -35,7 +35,6 @@ void URQArenaSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 
-	// Actors placed in the level are loaded, not spawned: the spawn event never fires for them.
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
 	{
 		TryRegister(*It);
@@ -51,7 +50,6 @@ void URQArenaSubsystem::HandleActorSpawned(AActor* SpawnedActor)
 
 void URQArenaSubsystem::TryRegister(AActor* Actor)
 {
-	// Implementing the interface is the opt-in contract, checked at compile time on the actor's side.
 	if (Actor && Actor->Implements<URQResettable>())
 	{
 		ResettableActors.AddUnique(Actor);
@@ -60,10 +58,8 @@ void URQArenaSubsystem::TryRegister(AActor* Actor)
 
 int32 URQArenaSubsystem::ResetArena()
 {
-	// Destroyed actors (rockets that exploded...) leave invalid weak pointers behind: compact first.
 	ResettableActors.RemoveAll([](const TWeakObjectPtr<AActor>& Entry) { return !Entry.IsValid(); });
 
-	// Iterate over a copy: resetting may destroy actors (rockets in flight) or spawn new ones, which modifies the registry.
 	const TArray<TWeakObjectPtr<AActor>> Snapshot = ResettableActors;
 
 	int32 ResetCount = 0;

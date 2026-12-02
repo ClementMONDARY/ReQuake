@@ -7,7 +7,6 @@
 
 ARQPickupBase::ARQPickupBase()
 {
-	// Ticks for the floating animation only, and only while visible (see SetAvailable).
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 
@@ -65,7 +64,6 @@ bool ARQPickupBase::TryGiveTo(AActor* Candidate)
 		return false;
 	}
 
-	// Only the contract matters: the pickup never needs to know the concrete character class.
 	IRQPickupCollector* Collector = Cast<IRQPickupCollector>(Candidate);
 	if (!Collector || !CanBePickedUp(Candidate) || !ApplyTo(*Collector))
 	{
@@ -87,7 +85,6 @@ void ARQPickupBase::SetAvailable(bool bNewAvailable)
 	bIsAvailable = bNewAvailable;
 	Mesh->SetVisibility(bNewAvailable);
 
-	// Conditional tick: no animation work at all while the pickup is waiting to respawn.
 	SetActorTickEnabled(bNewAvailable);
 }
 
@@ -95,7 +92,6 @@ void ARQPickupBase::Respawn()
 {
 	SetAvailable(true);
 
-	// A player already standing on the spot will not trigger a new BeginOverlap: offer the pickup to them directly.
 	TArray<AActor*> OverlappingActors;
 	Trigger->GetOverlappingActors(OverlappingActors);
 	for (AActor* Candidate : OverlappingActors)

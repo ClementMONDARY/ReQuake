@@ -37,7 +37,6 @@ public:
 
 	bool AddWeapon(TSubclassOf<ARQWeapon> WeaponClass);
 
-	// IRQPickupCollector
 	virtual bool ReceiveHealth(float Amount) override;
 	virtual bool ReceiveArmor(float Amount) override;
 	virtual bool ReceiveWeapon(TSubclassOf<ARQWeapon> WeaponClass) override;

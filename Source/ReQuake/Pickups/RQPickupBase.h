@@ -24,22 +24,18 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	// IRQResettable
 	virtual void ResetForNewRound() override;
 
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	/** What the pickup gives. Returns true if the collector actually used it. */
 	virtual bool ApplyTo(IRQPickupCollector& Collector) PURE_VIRTUAL(ARQPickupBase::ApplyTo, return false;);
 
-	/** Native rule with a Blueprint override point (e.g. a pickup reserved to one player in a game mode variant). */
 	UFUNCTION(BlueprintNativeEvent, Category = "ReQuake|Pickup")
 	bool CanBePickedUp(AActor* Collector) const;
 	virtual bool CanBePickedUp_Implementation(AActor* Collector) const;
 
-	/** Cosmetic hook for the Blueprint child (sound, particles). */
 	UFUNCTION(BlueprintImplementableEvent, Category = "ReQuake|Pickup")
 	void OnPickedUp(AActor* Collector);
 
@@ -49,11 +45,9 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "ReQuake|Pickup")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
-	/** Delay before the pickup reappears once collected. 0 = never during this round. */
 	UPROPERTY(EditAnywhere, Category = "ReQuake|Pickup", meta = (ClampMin = "0", Units = "Seconds"))
 	float RespawnDelay = 20.f;
 
-	/** Some pickups may be enabled later in the round by an arena event. */
 	UPROPERTY(EditAnywhere, Category = "ReQuake|Pickup")
 	bool bAvailableAtRoundStart = true;
 
