@@ -46,6 +46,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "ReQuake|Events")
 	FRQWeaponChangedSignature OnWeaponChanged;
 
+	UFUNCTION(BlueprintPure, Category = "ReQuake|Animation")
+	USkeletalMeshComponent* GetAnimSourceMesh() const { return AnimSourceMesh; }
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -78,6 +81,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "ReQuake|Health", meta = (ClampMin = "0", ClampMax = "1"))
 	float SelfDamageScale = 0.5f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ReQuake|Animation")
+	TObjectPtr<USkeletalMeshComponent> AnimSourceMesh;
 
 private:
 	void Move(const FInputActionValue& Value);

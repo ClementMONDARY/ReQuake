@@ -32,6 +32,13 @@ ARQCharacter::ARQCharacter()
 	GetMesh()->SetOwnerNoSee(true);
 	GetMesh()->bCastHiddenShadow = true;
 
+	AnimSourceMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("AnimSourceMesh"));
+	AnimSourceMesh->SetupAttachment(GetMesh());
+	AnimSourceMesh->SetHiddenInGame(true);
+	AnimSourceMesh->SetCastShadow(false);
+	AnimSourceMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AnimSourceMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+
 	HealthComponent = CreateDefaultSubobject<URQHealthComponent>(TEXT("HealthComponent"));
 
 	UCharacterMovementComponent* Movement = GetCharacterMovement();
